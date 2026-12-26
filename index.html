@@ -1,60 +1,559 @@
 <!doctype html>
-<html lang="en">
+<html lang="ne">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Smart Ledger Pro</title>
+  <title>Smart Ledger Pro — Chyomuthang Resort</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f5f7fb; color: #111827; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; max-width: 520px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    h1 { font-size: 20px; margin: 0 0 8px; }
-    .row { display: flex; gap: 8px; margin-top: 12px; }
-    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; }
-    input { flex: 1; }
-    button { background: #111827; color: #fff; border: none; cursor: pointer; }
-    ul { list-style: none; padding: 0; margin: 16px 0 0; }
-    li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --sidebar: #eef3fb;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #1d4ed8;
+      --brand-soft: #dbeafe;
+      --ok: #15803d;
+      --warn: #b45309;
+      --danger: #dc2626;
+      --pink: #f43f5e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    aside {
+      width: 248px; background: var(--sidebar); border-right: 1px solid var(--line);
+      padding: 14px 12px; display: flex; flex-direction: column; gap: 8px;
+      position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; transition: transform .2s ease;
+    }
+    aside.collapsed { width: 72px; }
+    aside.collapsed .hide-col { display: none; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--brand); color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: 0 0 auto;
+    }
+    .biz-box {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 10px; font-size: 12px;
+    }
+    .biz-box strong { display: block; font-size: 13px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
+      border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 500;
+      text-align: left; cursor: pointer; width: 100%;
+    }
+    .nav-item:hover { background: rgba(29,78,216,.08); }
+    .nav-item.active { background: var(--brand); color: #fff; }
+    .nav-sep { height: 1px; background: var(--line); margin: 4px 0; }
+
+    /* Main */
+    .main-wrap { flex: 1; margin-left: 248px; display: flex; flex-direction: column; min-width: 0; padding-bottom: 72px; }
+    body.sidebar-collapsed .main-wrap { margin-left: 72px; }
+    header {
+      position: sticky; top: 0; z-index: 20; background: var(--surface);
+      border-bottom: 1px solid var(--line); padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .hdr-left, .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 999px;
+      padding: 5px 10px; font-size: 12px; font-weight: 600; color: var(--ink);
+    }
+    .btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn.soft { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+
+    .content { padding: 16px; max-width: 1320px; width: 100%; margin: 0 auto; display: grid; gap: 14px; }
+    .welcome-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .welcome-row h2 { margin: 0; font-size: 20px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .bal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .two-col { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+    }
+    .card h3, .card h4 { margin: 0 0 10px; font-size: 15px; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 6px; }
+    .trend-up { color: var(--ok); font-size: 12px; font-weight: 600; margin-top: 4px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+    .row-between:last-child { border-bottom: 0; }
+    .num-ok { color: var(--ok); font-weight: 700; }
+    .num-warn { color: var(--warn); font-weight: 700; }
+    .num-brand { color: var(--brand); font-weight: 700; }
+
+    .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .quick-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+      font-size: 12px; font-weight: 600; text-align: left; cursor: pointer;
+    }
+
+    /* Forms & tables */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+      font-size: 13px; background: var(--surface); color: var(--ink);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 12px; }
+
+    /* Modal / Smart Entry Drawer */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none;
+      align-items: center; justify-content: center; z-index: 60; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 16px; max-width: 560px; width: 100%; padding: 18px; display: grid; gap: 12px; }
+
+    /* Mobile bottom nav */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: var(--surface); border-top: 1px solid var(--line);
+      grid-template-columns: repeat(5, 1fr); padding: 6px;
+    }
+    .mobile-nav button {
+      border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600;
+      padding: 6px 2px; border-radius: 8px; cursor: pointer;
+    }
+    .mobile-nav button.active { color: var(--brand); background: var(--brand-soft); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .bal-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .three-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      aside { transform: translateX(-100%); width: 250px; }
+      aside.mobile-open { transform: translateX(0); }
+      .main-wrap, body.sidebar-collapsed .main-wrap { margin-left: 0; }
+      .mobile-nav { display: grid; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Smart Ledger Pro</h1>
-    <p id="status">Ready (Local mode)</p>
-    <div class="row">
-      <input id="note" placeholder="Title / Amount (e.g. Tea -100)" />
-      <button id="add">Add</button>
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">SL</div>
+      <div class="hide-col">
+        <div style="font-weight:800;font-size:15px;">Smart Ledger Pro</div>
+        <div class="muted">One Entry, Complete Accounting</div>
+      </div>
     </div>
-    <ul id="list"></ul>
+    <div class="biz-box hide-col">
+      <div class="muted">My Business</div>
+      <strong id="bizName">Chyomuthang Resort</strong>
+    </div>
+    <button class="nav-item active" data-view="dashboard">🏠 <span class="hide-col">Dashboard</span></button>
+    <button class="nav-item" id="openSmartEntrySide">✨ <span class="hide-col">Smart Entry</span></button>
+    <button class="nav-item" data-view="transactions">→ <span class="hide-col">Transactions</span></button>
+    <button class="nav-item" data-view="ledger">📖 <span class="hide-col">Ledger</span></button>
+    <button class="nav-item" data-view="inventory">📦 <span class="hide-col">Inventory</span></button>
+    <button class="nav-item" data-view="parties">👥 <span class="hide-col">Parties (Customers/Vendors)</span></button>
+    <button class="nav-item" data-view="payroll">🧑‍💼 <span class="hide-col">Staff &amp; Payroll</span></button>
+    <button class="nav-item" data-view="advances">🔄 <span class="hide-col">Advances &amp; Settlement</span></button>
+    <button class="nav-item" data-view="assets">🏛️ <span class="hide-col">Assets (Fixed Assets)</span></button>
+    <button class="nav-item" data-view="tax">% <span class="hide-col">Tax (VAT &amp; TDS)</span></button>
+    <button class="nav-item" data-view="reports">📊 <span class="hide-col">Reports</span></button>
+    <button class="nav-item" data-view="settings">⚙️ <span class="hide-col">Settings</span></button>
+    <div class="nav-sep"></div>
+    <button class="nav-item" id="collapseBtn">◀ <span class="hide-col">Collapse</span></button>
+  </aside>
+
+  <div class="main-wrap">
+    <header>
+      <div class="hdr-left">
+        <button class="btn sm" id="menuToggle">☰</button>
+        <strong id="pageTitle">Dashboard</strong>
+        <span class="chip" id="bsDateChip">BS 2083/09/18</span>
+        <select id="fySelect" class="chip" style="padding:4px 8px;">
+          <option value="FY 2083/84">FY 2083/84</option>
+          <option value="FY 2082/83">FY 2082/83</option>
+        </select>
+      </div>
+      <div class="hdr-right">
+        <span class="chip" id="syncStatus">Local mode</span>
+        <button class="btn primary sm" id="openSmartEntryTop">+ Smart Entry</button>
+        <span class="chip">Dawa Lama · Owner</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard">
+        <div class="welcome-row">
+          <div>
+            <h2>Welcome, Dawa जी 👋</h2>
+            <div class="muted">Here is your business summary for Today (BS 2083/09/18 | 2 Jan 2027)</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="periodBtns">
+            <button class="btn sm primary" data-period="Daily">Daily</button>
+            <button class="btn sm" data-period="Weekly">Weekly</button>
+            <button class="btn sm" data-period="Monthly">Monthly</button>
+            <button class="btn sm" data-period="Quarterly">Quarterly</button>
+            <button class="btn sm" data-period="Yearly">Yearly</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-top:12px;">
+          <div class="card"><div class="muted">Total Sales</div><div class="kpi-val" id="kpiSales">Rs. 125,000</div><div class="trend-up">↑ +12.5%</div></div>
+          <div class="card"><div class="muted">Total Purchase</div><div class="kpi-val" id="kpiPurchase">Rs. 78,000</div><div class="trend-up">↑ +8.4%</div></div>
+          <div class="card"><div class="muted">Total Expenses</div><div class="kpi-val" id="kpiExpenses">Rs. 21,500</div><div class="trend-up">↑ +3.2%</div></div>
+          <div class="card"><div class="muted">Net Profit</div><div class="kpi-val" id="kpiProfit">Rs. 25,500</div><div class="trend-up">↑ +18.9%</div></div>
+        </div>
+
+        <div class="bal-grid" style="margin-top:12px;">
+          <div class="card"><div class="muted">Cash Balance</div><div class="kpi-val" id="balCash">Rs. 205,000</div></div>
+          <div class="card"><div class="muted">Bank Balance</div><div class="kpi-val" id="balBank">Rs. 1,250,000</div></div>
+          <div class="card"><div class="muted">Inventory Value</div><div class="kpi-val" id="balInv">Rs. 3,480,000</div></div>
+          <div class="card"><div class="muted">Receivables</div><div class="kpi-val" id="balRecv">Rs. 450,000</div></div>
+          <div class="card"><div class="muted">Payables</div><div class="kpi-val" id="balPay">Rs. 620,000</div></div>
+        </div>
+
+        <div class="two-col" style="margin-top:12px;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3 style="margin:0;">Income vs Expenses</h3>
+              <span class="muted">🔵 Income &nbsp; 🔴 Expenses</span>
+            </div>
+            <svg id="chartSvg" viewBox="0 0 560 220" style="width:100%;height:auto;"></svg>
+          </div>
+
+          <div style="display:grid;gap:12px;">
+            <div class="card">
+              <h3>Business Snapshot (This Month)</h3>
+              <div class="row-between"><span>Sales</span><strong id="snapSales">Rs. 3,250,000</strong></div>
+              <div class="row-between"><span>Purchase</span><strong id="snapPurchase">Rs. 2,150,000</strong></div>
+              <div class="row-between"><span>Expenses</span><strong id="snapExpenses">Rs. 580,000</strong></div>
+              <div class="row-between"><span>Net Profit</span><strong class="num-ok" id="snapProfit">Rs. 520,000</strong></div>
+            </div>
+            <div class="card">
+              <h3>Quick Actions</h3>
+              <div class="quick-grid">
+                <button class="quick-btn" data-preset="Sales Invoice">+ Sales Invoice</button>
+                <button class="quick-btn" data-preset="Purchase">+ Purchase Invoice</button>
+                <button class="quick-btn" data-preset="Receive Payment">Receive Payment</button>
+                <button class="quick-btn" data-preset="Make Payment">Make Payment</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top:12px;">
+          <div class="card">
+            <h3>Tax Summary (This Period)</h3>
+            <div class="three-col">
+              <div>
+                <div class="chip" style="margin-bottom:6px;">VAT</div>
+                <div class="row-between"><span>Output VAT</span><strong id="vatOut">Rs. 325,000</strong></div>
+                <div class="row-between"><span>Input VAT</span><strong id="vatIn">Rs. 278,000</strong></div>
+                <div class="row-between"><span>VAT Payable</span><strong class="num-brand" id="vatPay">Rs. 47,000</strong></div>
+              </div>
+              <div style="grid-column:span 2;">
+                <div class="chip" style="margin-bottom:6px;">TDS</div>
+                <div class="row-between"><span>TDS (Receivable)</span><strong>Rs. 12,500</strong></div>
+                <div class="row-between"><span>TDS (Payable)</span><strong>Rs. 28,000</strong></div>
+                <div class="row-between"><span>Net TDS Payable</span><strong class="num-warn">Rs. 15,500</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Pending &amp; Alerts</h3>
+            <div class="row-between"><span>Staff Advance (3)</span><strong class="num-warn">Rs. 150,000 &gt;</strong></div>
+            <div class="row-between"><span>Vendor Advance (2)</span><strong>Rs. 300,000 &gt;</strong></div>
+            <div class="row-between"><span>Customer Advance (4)</span><strong>Rs. 220,000 &gt;</strong></div>
+            <div class="row-between"><span>Overdue Receivables (6)</span><strong class="num-warn">Rs. 450,000 &gt;</strong></div>
+            <div class="row-between"><span>Overdue Payables (5)</span><strong class="num-warn">Rs. 620,000 &gt;</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS / LEDGER -->
+      <section id="view-transactions" class="card hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3 style="margin:0;">Transactions &amp; Ledger</h3>
+          <div style="display:flex;gap:8px;">
+            <input id="txSearch" placeholder="Search party, type, purpose..." style="max-width:240px;" />
+            <button class="btn sm" id="exportCsvBtn">Export CSV</button>
+          </div>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr><th>Date (BS)</th><th>Type</th><th>Party</th><th>Purpose</th><th>Amount</th><th>Action</th></tr>
+            </thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- OTHER TABS -->
+      <section id="view-ledger" class="card hidden"><h3>Party Ledger Summary</h3><div id="partyLedgerList"></div></section>
+      <section id="view-inventory" class="card hidden"><h3>Inventory Items</h3><p class="muted">Resort kitchen, beverage, and room supplies valuation synced with dashboard.</p></section>
+      <section id="view-parties" class="card hidden"><h3>Customers &amp; Vendors</h3><p class="muted">Receivables: Rs. 450,000 · Payables: Rs. 620,000</p></section>
+      <section id="view-payroll" class="card hidden"><h3>Staff &amp; Payroll</h3><p class="muted">Monthly salary &amp; advance tracking for Chyomuthang Resort staff.</p></section>
+      <section id="view-advances" class="card hidden"><h3>Advances &amp; Settlement</h3><p class="muted">Staff, Vendor, and Customer advance settlement log.</p></section>
+      <section id="view-assets" class="card hidden"><h3>Fixed Assets</h3><p class="muted">Property, furniture, kitchen equipment, and depreciation schedule.</p></section>
+      <section id="view-tax" class="card hidden"><h3>VAT &amp; TDS Register</h3><p class="muted">13% VAT calculation and TDS filing summary.</p></section>
+      <section id="view-reports" class="card hidden">
+        <h3>Reports (Baisakh 2083)</h3>
+        <div class="row-between"><span>Profit &amp; Loss (P/L)</span><strong id="repPL">Rs. 25,500</strong></div>
+        <div class="row-between"><span>Balance Sheet (B/S)</span><strong>Balanced</strong></div>
+        <div class="row-between"><span>VAT Report</span><strong id="repVat">Rs. 47,000</strong></div>
+        <div class="row-between"><span>Cash &amp; Bank Report</span><strong>Rs. 1,455,000</strong></div>
+      </section>
+      <section id="view-settings" class="card hidden">
+        <h3>Business Settings</h3>
+        <div class="form-grid">
+          <input id="cfgBiz" value="Chyomuthang Resort" placeholder="Business Name" />
+          <input id="cfgOwner" value="Dawa Lama" placeholder="Owner Name" />
+          <button class="btn primary" id="saveCfgBtn">Save Settings</button>
+        </div>
+      </section>
+    </main>
   </div>
-  <script type="module">
-    const listEl = document.getElementById("list");
-    const inputEl = document.getElementById("note");
-    const key = "slp_items_v1";
-    const load = () => JSON.parse(localStorage.getItem(key) || "[]");
-    const save = (items) => localStorage.setItem(key, JSON.stringify(items));
-    const render = () => {
-      const items = load();
-      listEl.innerHTML = items.map((t, i) => `<li><span>${t}</span><button data-i="${i}">x</button></li>`).join("");
+
+  <!-- SMART ENTRY MODAL -->
+  <div class="modal-backdrop" id="smartModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Smart Entry</h3>
+        <button class="btn sm" id="closeModalBtn">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn primary sm" id="modeAiBtn">✨ AI Entry (Smart)</button>
+        <button class="btn sm" id="modeNormBtn">Normal Entry</button>
+      </div>
+      <div id="aiBox">
+        <textarea id="aiInput" rows="2" placeholder="Ram लाई सामान किन्न 10,000 advance दिए।"></textarea>
+        <button class="btn soft sm" style="margin-top:6px;" id="parseBtn">✨ Understand Entry</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="muted">Transaction Type</label>
+          <select id="txType">
+            <option>Staff Advance</option>
+            <option>Sales Invoice</option>
+            <option>Purchase</option>
+            <option>Expenses</option>
+            <option>Receive Payment</option>
+            <option>Make Payment</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted">Party / Staff</label>
+          <input id="txParty" placeholder="Ram Lama" />
+        </div>
+        <div>
+          <label class="muted">Amount (Rs.)</label>
+          <input id="txAmount" type="number" placeholder="10000" />
+        </div>
+        <div>
+          <label class="muted">Purpose</label>
+          <input id="txPurpose" placeholder="सामान खरिद (Purchase)" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn" id="cancelModalBtn">Cancel</button>
+        <button class="btn primary" id="saveTxBtn">✓ Save Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav">
+    <button class="active" data-view="dashboard">Home</button>
+    <button id="mobEntryBtn">Entry</button>
+    <button data-view="reports">Reports</button>
+    <button data-view="transactions">Ledger</button>
+    <button data-view="settings">More</button>
+  </nav>
+
+  <script type="module" src="./ledger-sync.js"></script>
+  <script>
+    const STORAGE_KEY = "slp_chyomuthang_v1";
+    const seed = [
+      { date: "2083/09/18", type: "Sales Invoice", party: "Guest Room 101", purpose: "Accommodation", amount: 125000 },
+      { date: "2083/09/18", type: "Purchase", party: "Himalaya Suppliers", purpose: "Kitchen Stock", amount: 78000 },
+      { date: "2083/09/18", type: "Expenses", party: "NEA / Utility", purpose: "Electricity & Fuel", amount: 21500 },
+      { date: "2083/09/17", type: "Staff Advance", party: "Ram Lama", purpose: "सामान खरिद (Purchase)", amount: 10000 }
+    ];
+    const fmt = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
+    const getTx = () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) { localStorage.setItem(STORAGE_KEY, JSON.stringify(seed)); return [...seed]; }
+      return JSON.parse(raw);
     };
-    document.getElementById("add").onclick = () => {
-      const v = inputEl.value.trim();
-      if (!v) return;
-      const items = load();
-      items.unshift(v);
-      save(items);
-      inputEl.value = "";
-      render();
-    };
-    listEl.onclick = (e) => {
-      if (e.target.dataset.i !== undefined) {
-        const items = load();
-        items.splice(Number(e.target.dataset.i), 1);
-        save(items);
-        render();
+    const setTx = (list) => localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+    function drawChart(salesArr, expArr) {
+      const svg = document.getElementById("chartSvg");
+      const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      const maxVal = 250000;
+      let html = "";
+      for (let g = 0; g <= 5; g++) {
+        const y = 180 - g * 32;
+        const val = (g * 50).toLocaleString();
+        html += `<line x1="56" y1="${y}" x2="545" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
+        html += `<text x="48" y="${y+4}" text-anchor="end" font-size="10" fill="#64748b">${val}</text>`;
       }
+      days.forEach((d, i) => {
+        const x = 76 + i * 68;
+        const sH = Math.min(160, (salesArr[i] / maxVal) * 160);
+        const eH = Math.min(160, (expArr[i] / maxVal) * 160);
+        html += `<rect x="${x}" y="${180 - sH}" width="18" height="${sH}" rx="4" fill="#1d4ed8"/>`;
+        html += `<rect x="${x + 21}" y="${180 - eH}" width="18" height="${eH}" rx="4" fill="#f43f5e"/>`;
+        html += `<text x="${x + 19}" y="202" text-anchor="middle" font-size="11" fill="#475569">${d}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function renderAll() {
+      const list = getTx();
+      const sales = list.filter(x => x.type === "Sales Invoice" || x.type === "Receive Payment").reduce((a,b)=>a+Number(b.amount),0);
+      const purchase = list.filter(x => x.type === "Purchase").reduce((a,b)=>a+Number(b.amount),0);
+      const exp = list.filter(x => x.type === "Expenses" || x.type === "Staff Advance" || x.type === "Make Payment").reduce((a,b)=>a+Number(b.amount),0);
+      const profit = sales - purchase - exp;
+
+      document.getElementById("kpiSales").textContent = fmt(sales);
+      document.getElementById("kpiPurchase").textContent = fmt(purchase);
+      document.getElementById("kpiExpenses").textContent = fmt(exp);
+      document.getElementById("kpiProfit").textContent = fmt(profit);
+      document.getElementById("repPL").textContent = fmt(profit);
+      document.getElementById("snapSales").textContent = fmt(sales * 26);
+      document.getElementById("snapPurchase").textContent = fmt(purchase * 27);
+      document.getElementById("snapExpenses").textContent = fmt(exp * 26);
+      document.getElementById("snapProfit").textContent = fmt(Math.max(0, (sales - purchase - exp) * 20));
+
+      const q = (document.getElementById("txSearch").value || "").toLowerCase();
+      const filtered = list.filter(x => [x.date,x.type,x.party,x.purpose,x.amount].join(" ").toLowerCase().includes(q));
+      document.getElementById("txBody").innerHTML = filtered.map((x, idx) => `
+        <tr>
+          <td>${x.date}</td>
+          <td><span class="chip">${x.type}</span></td>
+          <td>${x.party || "-"}</td>
+          <td>${x.purpose || "-"}</td>
+          <td><strong>${fmt(x.amount)}</strong></td>
+          <td><button class="btn danger sm" onclick="deleteTx(${idx})">Delete</button></td>
+        </tr>
+      `).join("");
+
+      const byParty = {};
+      list.forEach(x => { byParty[x.party || "General"] = (byParty[x.party || "General"] || 0) + Number(x.amount); });
+      document.getElementById("partyLedgerList").innerHTML = Object.entries(byParty).map(([k,v]) =>
+        `<div class="row-between"><span>${k}</span><strong>${fmt(v)}</strong></div>`
+      ).join("");
+
+      drawChart(
+        [150000, 195000, 175000, 220000, 190000, 235000, 165000],
+        [75000, 92000, 80000, 105000, 88000, 110000, 70000]
+      );
+    }
+
+    window.deleteTx = (i) => {
+      const list = getTx();
+      list.splice(i, 1);
+      setTx(list);
+      renderAll();
     };
-    render();
+
+    function switchView(view) {
+      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+      const target = document.getElementById("view-" + view) || document.getElementById("view-dashboard");
+      target.classList.remove("hidden");
+      document.getElementById("pageTitle").textContent = view.charAt(0).toUpperCase() + view.slice(1);
+      document.querySelectorAll("aside .nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.querySelectorAll(".mobile-nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.getElementById("sidebar").classList.remove("mobile-open");
+    }
+
+    document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => switchView(btn.dataset.view));
+    document.getElementById("menuToggle").onclick = () => document.getElementById("sidebar").classList.toggle("mobile-open");
+    document.getElementById("collapseBtn").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+      document.body.classList.toggle("sidebar-collapsed");
+    };
+
+    const modal = document.getElementById("smartModal");
+    const openModal = (presetType) => {
+      if (presetType) document.getElementById("txType").value = presetType;
+      modal.classList.add("open");
+    };
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("openSmartEntryTop").onclick = () => openModal();
+    document.getElementById("openSmartEntrySide").onclick = () => openModal();
+    document.getElementById("mobEntryBtn").onclick = () => openModal();
+    document.getElementById("closeModalBtn").onclick = closeModal;
+    document.getElementById("cancelModalBtn").onclick = closeModal;
+    document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => openModal(b.dataset.preset));
+
+    document.getElementById("modeAiBtn").onclick = () => { document.getElementById("aiBox").classList.remove("hidden"); };
+    document.getElementById("modeNormBtn").onclick = () => { document.getElementById("aiBox").classList.add("hidden"); };
+    document.getElementById("parseBtn").onclick = () => {
+      const txt = document.getElementById("aiInput").value.trim();
+      const num = txt.replace(/,/g, "").match(/\d+(\.\d+)?/);
+      if (num) document.getElementById("txAmount").value = num[0];
+      const name = txt.match(/[A-Z][a-z]+/);
+      if (name) document.getElementById("txParty").value = name[0];
+      if (/advance/i.test(txt)) document.getElementById("txType").value = "Staff Advance";
+      else if (/sale|बिक्री/i.test(txt)) document.getElementById("txType").value = "Sales Invoice";
+      else if (/purchase|सामान|खरिद/i.test(txt)) document.getElementById("txType").value = "Purchase";
+      document.getElementById("txPurpose").value = txt || "Smart Entry";
+    };
+
+    document.getElementById("saveTxBtn").onclick = () => {
+      const amount = Number(document.getElementById("txAmount").value);
+      if (!amount) return alert("रकम हाल्नुहोस्।");
+      const list = getTx();
+      list.unshift({
+        date: "2083/09/18",
+        type: document.getElementById("txType").value,
+        party: document.getElementById("txParty").value.trim() || "Walk-in",
+        purpose: document.getElementById("txPurpose").value.trim() || "Entry",
+        amount
+      });
+      setTx(list);
+      closeModal();
+      renderAll();
+    };
+
+    document.getElementById("txSearch").oninput = renderAll;
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const rows = [["Date","Type","Party","Purpose","Amount"], ...getTx().map(x => [x.date,x.type,x.party,x.purpose,x.amount])];
+      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "smart-ledger-pro.csv";
+      a.click();
+    };
+
+    document.getElementById("saveCfgBtn").onclick = () => {
+      document.getElementById("bizName").textContent = document.getElementById("cfgBiz").value || "Chyomuthang Resort";
+      alert("Settings saved.");
+    };
+
+    document.querySelectorAll("#periodBtns button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#periodBtns button").forEach(b => b.classList.remove("primary"));
+        btn.classList.add("primary");
+      };
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
