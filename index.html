@@ -7,80 +7,54 @@
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
-      --bg: #f1f5f9; --surface: #ffffff; --sidebar: #eef3fb; --ink: #0f172a;
-      --muted: #64748b; --line: #e2e8f0; --brand: #1d4ed8; --brand-soft: #dbeafe;
-      --ok: #15803d; --warn: #b45309; --danger: #dc2626;
+      --bg:#f1f5f9; --surface:#fff; --sidebar:#eef3fb; --ink:#0f172a; --muted:#64748b;
+      --line:#e2e8f0; --brand:#1d4ed8; --brand-soft:#dbeafe; --ok:#15803d; --warn:#b45309; --danger:#dc2626;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); display: flex; min-height: 100vh; }
-    aside {
-      width: 254px; background: var(--sidebar); border-right: 1px solid var(--line);
-      padding: 14px 12px; display: flex; flex-direction: column; gap: 6px;
-      position: fixed; top: 0; bottom: 0; left: 0; z-index: 30; transition: transform .2s ease;
-    }
-    aside.collapsed { width: 72px; }
-    aside.collapsed .hide-col { display: none; }
-    .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
-    .brand-logo {
-      width: 36px; height: 36px; border-radius: 10px; background: var(--brand); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: 0 0 auto;
-    }
-    .biz-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
-    .biz-box strong { display: block; font-size: 13px; }
-    .nav-item {
-      display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
-      border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 500;
-      text-align: left; cursor: pointer; width: 100%;
-    }
-    .nav-item:hover { background: rgba(29,78,216,.08); }
-    .nav-item.active { background: var(--brand); color: #fff; }
-    .credit { margin-top: auto; padding: 8px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); }
-    .main-wrap { flex: 1; margin-left: 254px; display: flex; flex-direction: column; min-width: 0; padding-bottom: 76px; }
-    body.sidebar-collapsed .main-wrap { margin-left: 72px; }
-    header {
-      position: sticky; top: 0; z-index: 20; background: var(--surface);
-      border-bottom: 1px solid var(--line); padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .hdr-left, .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
-    .btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .btn.soft { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
-    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    .btn.sm { padding: 5px 9px; font-size: 12px; }
-    .content { padding: 16px; max-width: 1320px; width: 100%; margin: 0 auto; display: grid; gap: 14px; }
-    .welcome-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .welcome-row h2 { margin: 0; font-size: 20px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .bal-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-    .two-col { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; }
-    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-    .card h3 { margin: 0 0 10px; font-size: 15px; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 6px; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
-    .row-between:last-child { border-bottom: 0; }
-    .num-ok { color: var(--ok); font-weight: 700; }
-    .num-warn { color: var(--warn); font-weight: 700; }
-    .num-brand { color: var(--brand); font-weight: 700; }
-    .quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .quick-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 13px; background: var(--surface); color: var(--ink); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
-    th { color: var(--muted); font-size: 12px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: var(--surface); border-radius: 16px; max-width: 560px; width: 100%; padding: 18px; display: grid; gap: 12px; }
-    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line); grid-template-columns: repeat(5, 1fr); padding: 6px; }
-    .mobile-nav button { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; padding: 6px 2px; border-radius: 8px; cursor: pointer; }
-    .mobile-nav button.active { color: var(--brand); background: var(--brand-soft); }
-    .hidden { display: none !important; }
-    @media (max-width: 1024px) { .kpi-grid, .bal-grid { grid-template-columns: repeat(2, 1fr); } .two-col, .three-col { grid-template-columns: 1fr; } }
-    @media (max-width: 768px) { aside { transform: translateX(-100%); width: 254px; } aside.mobile-open { transform: translateX(0); } .main-wrap, body.sidebar-collapsed .main-wrap { margin-left: 0; } .mobile-nav { display: grid; } }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+    body{margin:0;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;}
+    aside{width:256px;background:var(--sidebar);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:5px;position:fixed;inset:0 auto 0 0;z-index:30;transition:transform .2s;}
+    aside.collapsed{width:72px;} aside.collapsed .hide-col{display:none;}
+    .brand{display:flex;align-items:center;gap:10px;padding:6px 8px;}
+    .brand-logo{width:36px;height:36px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;flex:0 0 auto;}
+    .biz-box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:0;background:transparent;color:var(--ink);font-size:13px;font-weight:500;text-align:left;cursor:pointer;width:100%;}
+    .nav-item:hover{background:rgba(29,78,216,.08);} .nav-item.active{background:var(--brand);color:#fff;}
+    .credit{margin-top:auto;padding:8px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);}
+    .main-wrap{flex:1;margin-left:256px;display:flex;flex-direction:column;min-width:0;padding-bottom:76px;}
+    body.sidebar-collapsed .main-wrap{margin-left:72px;}
+    header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+    .hdr-left,.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;}
+    .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;}
+    .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand);}
+    .btn.soft{background:var(--brand-soft);color:var(--brand);border-color:transparent;}
+    .btn.danger{background:var(--danger);color:#fff;border-color:var(--danger);}
+    .btn.ok{background:var(--ok);color:#fff;border-color:var(--ok);}
+    .btn.sm{padding:5px 9px;font-size:12px;}
+    .content{padding:16px;max-width:1320px;width:100%;margin:0 auto;display:grid;gap:14px;}
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+    .bal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;}
+    .two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;}
+    .card h3{margin:0 0 10px;font-size:15px;}
+    .kpi-val{font-size:20px;font-weight:800;margin-top:6px;}
+    .muted{color:var(--muted);font-size:12px;}
+    .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px;}
+    .row-between:last-child{border-bottom:0;}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;background:#fff;color:var(--ink);}
+    table{width:100%;border-collapse:collapse;font-size:13px;}
+    th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;}
+    th{color:var(--muted);font-size:12px;}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:14px;}
+    .modal-backdrop.open{display:flex;}
+    .modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:18px;display:grid;gap:12px;}
+    .mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid var(--line);grid-template-columns:repeat(5,1fr);padding:6px;}
+    .mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:600;padding:6px 2px;border-radius:8px;cursor:pointer;}
+    .mobile-nav button.active{color:var(--brand);background:var(--brand-soft);}
+    .hidden{display:none !important;}
+    @media(max-width:1024px){.kpi-grid,.bal-grid{grid-template-columns:repeat(2,1fr);}.two-col{grid-template-columns:1fr;}}
+    @media(max-width:768px){aside{transform:translateX(-100%);width:256px;}aside.mobile-open{transform:translateX(0);}.main-wrap,body.sidebar-collapsed .main-wrap{margin-left:0;}.mobile-nav{display:grid;}}
   </style>
 </head>
 <body>
@@ -92,20 +66,14 @@
         <div class="muted">Created by Dawa Sonam Sherpa</div>
       </div>
     </div>
-    <div class="biz-box hide-col">
-      <div class="muted">My Business</div>
-      <strong id="bizName">My Business</strong>
-    </div>
+    <div class="biz-box hide-col"><div class="muted">My Business</div><strong id="bizName">My Business</strong></div>
     <button class="nav-item active" data-view="dashboard">🏠 <span class="hide-col">Dashboard</span></button>
-    <button class="nav-item" id="openSmartEntrySide">✨ <span class="hide-col">Smart Entry</span></button>
+    <button class="nav-item" id="openSmartSide">✨ <span class="hide-col">Smart Entry</span></button>
+    <button class="nav-item" data-view="banks">🏦 <span class="hide-col">Banks &amp; Cash</span></button>
     <button class="nav-item" data-view="transactions">→ <span class="hide-col">Transactions</span></button>
-    <button class="nav-item" data-view="ledger">📖 <span class="hide-col">Ledger</span></button>
-    <button class="nav-item" data-view="inventory">📦 <span class="hide-col">Inventory</span></button>
-    <button class="nav-item" data-view="parties">👥 <span class="hide-col">Parties</span></button>
-    <button class="nav-item" data-view="payroll">🧑‍💼 <span class="hide-col">Staff &amp; Payroll</span></button>
-    <button class="nav-item" data-view="advances">🔄 <span class="hide-col">Advances</span></button>
-    <button class="nav-item" data-view="assets">🏛️ <span class="hide-col">Assets</span></button>
-    <button class="nav-item" data-view="tax">% <span class="hide-col">Tax (VAT &amp; TDS)</span></button>
+    <button class="nav-item" data-view="payroll">🧑‍💼 <span class="hide-col">Salary &amp; Payroll</span></button>
+    <button class="nav-item" data-view="attendance">📋 <span class="hide-col">Hajir (Attendance)</span></button>
+    <button class="nav-item" data-view="wages">⛏️ <span class="hide-col">Daily Wages</span></button>
     <button class="nav-item" data-view="reports">📊 <span class="hide-col">Reports</span></button>
     <button class="nav-item" data-view="settings">⚙️ <span class="hide-col">Settings</span></button>
     <button class="nav-item" id="collapseBtn">◀ <span class="hide-col">Collapse</span></button>
@@ -116,140 +84,105 @@
     <header>
       <div class="hdr-left">
         <button class="btn sm" id="menuToggle">☰</button>
-        <div>
-          <strong id="pageTitle">Dashboard</strong>
-          <div class="muted" style="font-size:11px;">Created by Dawa Sonam Sherpa</div>
-        </div>
+        <div><strong id="pageTitle">Dashboard</strong><div class="muted" style="font-size:11px;">Created by Dawa Sonam Sherpa</div></div>
         <span class="chip">BS 2083/09/18</span>
-        <select id="fySelect" class="chip" style="padding:4px 8px;">
-          <option value="FY 2083/84">FY 2083/84</option>
-          <option value="FY 2082/83">FY 2082/83</option>
-        </select>
       </div>
       <div class="hdr-right">
         <span class="chip" id="syncStatus">Local mode</span>
-        <button class="btn primary sm" id="openSmartEntryTop">+ Smart Entry</button>
+        <button class="btn primary sm" id="openSmartTop">+ Smart Entry</button>
         <span class="chip" id="ownerChip">Owner</span>
       </div>
     </header>
 
     <main class="content">
       <section id="view-dashboard">
-        <div class="welcome-row">
-          <div>
-            <h2 id="welcomeTitle">Welcome 👋</h2>
-            <div class="muted">Real-time accounting summary (Starts at Rs. 0 until you add entries)</div>
-          </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="periodBtns">
-            <button class="btn sm primary" data-period="Daily">Daily</button>
-            <button class="btn sm" data-period="Weekly">Weekly</button>
-            <button class="btn sm" data-period="Monthly">Monthly</button>
-            <button class="btn sm" data-period="Quarterly">Quarterly</button>
-            <button class="btn sm" data-period="Yearly">Yearly</button>
-          </div>
-        </div>
-
-        <div class="kpi-grid" style="margin-top:12px;">
+        <h2 id="welcomeTitle" style="margin:0 0 8px;">Welcome 👋</h2>
+        <div class="kpi-grid">
           <div class="card"><div class="muted">Total Sales</div><div class="kpi-val" id="kpiSales">Rs. 0</div></div>
           <div class="card"><div class="muted">Total Purchase</div><div class="kpi-val" id="kpiPurchase">Rs. 0</div></div>
-          <div class="card"><div class="muted">Total Expenses</div><div class="kpi-val" id="kpiExpenses">Rs. 0</div></div>
+          <div class="card"><div class="muted">Total Expenses (incl. Salary/Wages)</div><div class="kpi-val" id="kpiExpenses">Rs. 0</div></div>
           <div class="card"><div class="muted">Net Profit</div><div class="kpi-val" id="kpiProfit">Rs. 0</div></div>
         </div>
-
         <div class="bal-grid" style="margin-top:12px;">
           <div class="card"><div class="muted">Cash Balance</div><div class="kpi-val" id="balCash">Rs. 0</div></div>
-          <div class="card"><div class="muted">Bank Balance</div><div class="kpi-val" id="balBank">Rs. 0</div></div>
-          <div class="card"><div class="muted">Inventory Value</div><div class="kpi-val" id="balInv">Rs. 0</div></div>
-          <div class="card"><div class="muted">Receivables</div><div class="kpi-val" id="balRecv">Rs. 0</div></div>
-          <div class="card"><div class="muted">Payables</div><div class="kpi-val" id="balPay">Rs. 0</div></div>
+          <div class="card"><div class="muted">All Banks Total</div><div class="kpi-val" id="balBanks">Rs. 0</div></div>
+          <div class="card"><div class="muted">Inventory</div><div class="kpi-val" id="balInv">Rs. 0</div></div>
+          <div class="card"><div class="muted">Output VAT (13%)</div><div class="kpi-val" id="balVatOut">Rs. 0</div></div>
+          <div class="card"><div class="muted">Net VAT Payable</div><div class="kpi-val" id="balVatPay">Rs. 0</div></div>
         </div>
-
         <div class="two-col" style="margin-top:12px;">
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <h3 style="margin:0;">Income vs Expenses</h3>
-              <span class="muted">🔵 Income &nbsp; 🔴 Expenses</span>
-            </div>
-            <svg id="chartSvg" viewBox="0 0 560 220" style="width:100%;height:auto;"></svg>
-          </div>
-          <div style="display:grid;gap:12px;">
-            <div class="card">
-              <h3>Business Snapshot</h3>
-              <div class="row-between"><span>Sales</span><strong id="snapSales">Rs. 0</strong></div>
-              <div class="row-between"><span>Purchase</span><strong id="snapPurchase">Rs. 0</strong></div>
-              <div class="row-between"><span>Expenses</span><strong id="snapExpenses">Rs. 0</strong></div>
-              <div class="row-between"><span>Net Profit</span><strong class="num-ok" id="snapProfit">Rs. 0</strong></div>
-            </div>
-            <div class="card">
-              <h3>Quick Actions</h3>
-              <div class="quick-grid">
-                <button class="quick-btn" data-preset="Sales Invoice">+ Sales Invoice</button>
-                <button class="quick-btn" data-preset="Purchase">+ Purchase Invoice</button>
-                <button class="quick-btn" data-preset="Receive Payment">Receive Payment</button>
-                <button class="quick-btn" data-preset="Make Payment">Make Payment</button>
-              </div>
-            </div>
+          <div class="card"><h3>Multiple Bank Accounts</h3><div id="dashBanks"></div></div>
+          <div class="card"><h3>TDS &amp; SSF Summary</h3>
+            <div class="row-between"><span>Total TDS Deducted</span><strong id="sumTds">Rs. 0</strong></div>
+            <div class="row-between"><span>Total SSF (Employee + Employer)</span><strong id="sumSsf">Rs. 0</strong></div>
+            <div class="row-between"><span>Pending Staff Advance</span><strong id="sumAdv">Rs. 0</strong></div>
           </div>
         </div>
+      </section>
 
-        <div class="two-col" style="margin-top:12px;">
-          <div class="card">
-            <h3>Tax Summary (Calculated from Entries)</h3>
-            <div class="three-col">
-              <div>
-                <div class="chip" style="margin-bottom:6px;">VAT (13% Est.)</div>
-                <div class="row-between"><span>Output VAT</span><strong id="vatOut">Rs. 0</strong></div>
-                <div class="row-between"><span>Input VAT</span><strong id="vatIn">Rs. 0</strong></div>
-                <div class="row-between"><span>VAT Payable</span><strong class="num-brand" id="vatPay">Rs. 0</strong></div>
-              </div>
-              <div style="grid-column:span 2;">
-                <div class="chip" style="margin-bottom:6px;">TDS</div>
-                <div class="row-between"><span>TDS (Receivable)</span><strong id="tdsRecv">Rs. 0</strong></div>
-                <div class="row-between"><span>TDS (Payable)</span><strong id="tdsPay">Rs. 0</strong></div>
-                <div class="row-between"><span>Net TDS Payable</span><strong class="num-warn" id="tdsNet">Rs. 0</strong></div>
-              </div>
-            </div>
-          </div>
-          <div class="card">
-            <h3>Pending &amp; Alerts</h3>
-            <div class="row-between"><span>Staff Advance</span><strong class="num-warn" id="alertStaffAdv">Rs. 0</strong></div>
-            <div class="row-between"><span>Vendor Advance</span><strong id="alertVendorAdv">Rs. 0</strong></div>
-            <div class="row-between"><span>Customer Advance</span><strong id="alertCustAdv">Rs. 0</strong></div>
-            <div class="row-between"><span>Overdue Receivables</span><strong class="num-warn" id="alertRecv">Rs. 0</strong></div>
-            <div class="row-between"><span>Overdue Payables</span><strong class="num-warn" id="alertPay">Rs. 0</strong></div>
-          </div>
+      <section id="view-banks" class="card hidden">
+        <h3>Multiple Bank Accounts &amp; Opening Balance</h3>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <input id="bankName" placeholder="Bank Name (e.g. NABIL Bank)" />
+          <input id="bankAccNo" placeholder="Account No. (optional)" />
+          <input id="bankOpening" type="number" placeholder="Opening Balance (Rs.)" />
+          <button class="btn primary" id="addBankBtn">+ Add Bank</button>
         </div>
+        <div id="bankList"></div>
       </section>
 
       <section id="view-transactions" class="card hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <h3 style="margin:0;">Transactions &amp; Ledger</h3>
-          <div style="display:flex;gap:8px;">
-            <input id="txSearch" placeholder="Search party, type, purpose..." style="max-width:240px;" />
-            <button class="btn sm" id="exportCsvBtn">Export CSV</button>
-          </div>
+          <h3 style="margin:0;">Transactions</h3>
+          <button class="btn sm" id="exportCsvBtn">Export CSV</button>
         </div>
-        <div style="overflow:auto;">
-          <table>
-            <thead><tr><th>Date</th><th>Type</th><th>Party</th><th>Account</th><th>Purpose</th><th>Amount</th><th>Action</th></tr></thead>
-            <tbody id="txBody"></tbody>
-          </table>
-        </div>
+        <div style="overflow:auto;"><table><thead><tr><th>Date</th><th>Type</th><th>Party</th><th>Account</th><th>Purpose</th><th>Amount</th><th>Action</th></tr></thead><tbody id="txBody"></tbody></table></div>
       </section>
 
-      <section id="view-ledger" class="card hidden"><h3>Party Ledger Summary</h3><div id="partyLedgerList"></div></section>
-      <section id="view-inventory" class="card hidden"><h3>Inventory Items</h3><p class="muted">Purchase entries add to Inventory Value automatically.</p></section>
-      <section id="view-parties" class="card hidden"><h3>Customers &amp; Vendors</h3><p class="muted">Receivables &amp; Payables update from your transactions.</p></section>
-      <section id="view-payroll" class="card hidden"><h3>Staff &amp; Payroll</h3><p class="muted">Staff Advances are tracked in real time.</p></section>
-      <section id="view-advances" class="card hidden"><h3>Advances &amp; Settlement</h3><p class="muted">Track advance entries from Smart Entry.</p></section>
-      <section id="view-assets" class="card hidden"><h3>Fixed Assets</h3><p class="muted">Asset register ready for entries.</p></section>
-      <section id="view-tax" class="card hidden"><h3>VAT &amp; TDS Register</h3><div id="taxDetail"></div></section>
-      <section id="view-reports" class="card hidden">
-        <h3>Reports</h3>
-        <div class="row-between"><span>Profit &amp; Loss (P/L)</span><strong id="repPL">Rs. 0</strong></div>
-        <div class="row-between"><span>Cash + Bank Balance</span><strong id="repCashBank">Rs. 0</strong></div>
-        <div class="row-between"><span>Net VAT Payable</span><strong id="repVat">Rs. 0</strong></div>
+      <section id="view-payroll" class="card hidden">
+        <h3>Staff Salary &amp; Payroll (TDS + SSF + Advance)</h3>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <input id="stName" placeholder="Staff Name" />
+          <input id="stRole" placeholder="Role (e.g. Manager)" />
+          <input id="stSalary" type="number" placeholder="Monthly Salary (Rs.)" />
+          <input id="stTds" type="number" placeholder="TDS %" value="1" />
+          <input id="stSsf" type="number" placeholder="SSF %" value="0" />
+          <button class="btn primary" id="addStaffBtn">+ Add Staff</button>
+        </div>
+        <div style="overflow:auto;"><table><thead><tr><th>Staff</th><th>Salary</th><th>Advance</th><th>TDS</th><th>SSF</th><th>Net Pay</th><th>Pay From</th><th>Actions</th></tr></thead><tbody id="payrollBody"></tbody></table></div>
       </section>
+
+      <section id="view-attendance" class="card hidden">
+        <h3>Hajir (Attendance)</h3>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <input id="attDate" type="date" />
+          <select id="attPerson"></select>
+          <select id="attStatus"><option>Present</option><option>Absent</option><option>Half Day</option><option>Leave</option></select>
+          <button class="btn primary" id="saveAttBtn">Save Hajir</button>
+        </div>
+        <div style="overflow:auto;"><table><thead><tr><th>Date</th><th>Name</th><th>Status</th></tr></thead><tbody id="attBody"></tbody></table></div>
+      </section>
+
+      <section id="view-wages" class="card hidden">
+        <h3>Daily Wages</h3>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <input id="wgName" placeholder="Worker Name" />
+          <input id="wgDays" type="number" placeholder="Days" value="1" />
+          <input id="wgRate" type="number" placeholder="Rate / Day (Rs.)" />
+          <select id="wgAcc"></select>
+          <button class="btn primary" id="addWageBtn">+ Add &amp; Pay Wage</button>
+        </div>
+        <div style="overflow:auto;"><table><thead><tr><th>Date</th><th>Worker</th><th>Days × Rate</th><th>Total</th><th>Account</th></tr></thead><tbody id="wageBody"></tbody></table></div>
+      </section>
+
+      <section id="view-reports" class="card hidden">
+        <h3>Accounting Reports</h3>
+        <div class="row-between"><span>Profit &amp; Loss</span><strong id="repPL">Rs. 0</strong></div>
+        <div class="row-between"><span>Cash + All Banks</span><strong id="repLiquidity">Rs. 0</strong></div>
+        <div class="row-between"><span>Input VAT (13%)</span><strong id="repVatIn">Rs. 0</strong></div>
+        <div class="row-between"><span>Output VAT (13%)</span><strong id="repVatOut">Rs. 0</strong></div>
+      </section>
+
       <section id="view-settings" class="card hidden">
         <h3>Business Settings</h3>
         <div class="form-grid">
@@ -257,9 +190,7 @@
           <input id="cfgOwner" placeholder="Owner Name" />
           <button class="btn primary" id="saveCfgBtn">Save Settings</button>
         </div>
-        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn danger sm" id="resetAllBtn">Reset All Data to Rs. 0</button>
-        </div>
+        <div style="margin-top:12px;"><button class="btn danger sm" id="resetAllBtn">Reset All Data to Rs. 0</button></div>
         <div id="cfgMsg" class="muted" style="margin-top:8px;"></div>
         <div class="muted" style="margin-top:12px;">Smart Ledger Pro · Created by Dawa Sonam Sherpa</div>
       </section>
@@ -268,140 +199,86 @@
 
   <div class="modal-backdrop" id="smartModal">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;">Smart Entry</h3>
-        <button class="btn sm" id="closeModalBtn">✕</button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn primary sm" id="modeAiBtn">✨ AI Entry (Smart)</button>
-        <button class="btn sm" id="modeNormBtn">Normal Entry</button>
-      </div>
-      <div id="aiBox">
-        <textarea id="aiInput" rows="2" placeholder="Ram लाई सामान किन्न 10,000 advance दिए।"></textarea>
-        <button class="btn soft sm" style="margin-top:6px;" id="parseBtn">✨ Understand Entry</button>
-      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Smart Entry</h3><button class="btn sm" id="closeModalBtn">✕</button></div>
       <div class="form-grid">
-        <div>
-          <label class="muted">Transaction Type</label>
-          <select id="txType">
-            <option>Sales Invoice</option>
-            <option>Purchase</option>
-            <option>Expenses</option>
-            <option>Receive Payment</option>
-            <option>Make Payment</option>
-            <option>Staff Advance</option>
-          </select>
-        </div>
-        <div>
-          <label class="muted">Account</label>
-          <select id="txAccount">
-            <option value="Cash">Cash</option>
-            <option value="Bank">Bank</option>
-            <option value="Credit">Credit (Receivable/Payable)</option>
-          </select>
-        </div>
-        <div><label class="muted">Party / Staff</label><input id="txParty" placeholder="Party name" /></div>
-        <div><label class="muted">Amount (Rs.)</label><input id="txAmount" type="number" placeholder="0" /></div>
-        <div style="grid-column:span 2;"><label class="muted">Purpose</label><input id="txPurpose" placeholder="Purpose / Note" /></div>
+        <select id="txType"><option>Sales Invoice</option><option>Purchase</option><option>Expenses</option><option>Receive Payment</option><option>Make Payment</option><option>Staff Advance</option></select>
+        <select id="txAccount"></select>
+        <input id="txParty" placeholder="Party / Staff Name" />
+        <input id="txAmount" type="number" placeholder="Amount (Rs.)" />
+        <input id="txPurpose" placeholder="Purpose" style="grid-column:span 2;" />
       </div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button class="btn" id="cancelModalBtn">Cancel</button>
-        <button class="btn primary" id="saveTxBtn">✓ Save Entry</button>
-      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn" id="cancelModalBtn">Cancel</button><button class="btn primary" id="saveTxBtn">✓ Save</button></div>
     </div>
   </div>
 
   <nav class="mobile-nav">
     <button class="active" data-view="dashboard">Home</button>
     <button id="mobEntryBtn">Entry</button>
-    <button data-view="reports">Reports</button>
-    <button data-view="transactions">Ledger</button>
+    <button data-view="payroll">Payroll</button>
+    <button data-view="attendance">Hajir</button>
     <button data-view="settings">More</button>
   </nav>
 
   <script type="module" src="./ledger-sync.js"></script>
   <script>
-    const TX_KEY = "slp_tx_v2";
-    const CFG_KEY = "slp_cfg_v2";
+    const K = { cfg:"slp_cfg_v3", banks:"slp_banks_v3", tx:"slp_tx_v3", staff:"slp_staff_v3", att:"slp_att_v3", wages:"slp_wages_v3" };
     const fmt = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
+    const load = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
+    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-    const getCfg = () => JSON.parse(localStorage.getItem(CFG_KEY) || '{"biz":"My Business","owner":"Owner"}');
-    const setCfg = (cfg) => localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
-    const getTx = () => JSON.parse(localStorage.getItem(TX_KEY) || "[]");
-    const setTx = (list) => localStorage.setItem(TX_KEY, JSON.stringify(list));
+    function accounts() {
+      const banks = load(K.banks, []);
+      return ["Cash", ...banks.map(b => b.name)];
+    }
 
-    function applyCfg() {
-      const cfg = getCfg();
+    function fillAccountSelects() {
+      const accs = accounts();
+      const opts = accs.map(a => `<option value="${a}">${a}</option>`).join("");
+      document.getElementById("txAccount").innerHTML = opts;
+      document.getElementById("wgAcc").innerHTML = opts;
+    }
+
+    function adjustAccount(accName, delta) {
+      if (accName === "Cash") return;
+      const banks = load(K.banks, []);
+      const b = banks.find(x => x.name === accName);
+      if (b) { b.balance = Number(b.balance || 0) + delta; save(K.banks, banks); }
+    }
+
+    function pushTx(type, account, party, purpose, amount) {
+      const tx = load(K.tx, []);
+      tx.unshift({ date: new Date().toISOString().slice(0,10), type, account, party, purpose, amount: Number(amount) });
+      save(K.tx, tx);
+    }
+
+    function renderAll() {
+      const cfg = load(K.cfg, { biz:"My Business", owner:"Owner" });
       document.getElementById("bizName").textContent = cfg.biz;
       document.getElementById("cfgBiz").value = cfg.biz;
       document.getElementById("cfgOwner").value = cfg.owner;
       document.getElementById("ownerChip").textContent = `${cfg.owner} · Owner`;
       document.getElementById("welcomeTitle").textContent = `Welcome, ${cfg.owner} 👋`;
-    }
 
-    function drawChart(salesArr, expArr) {
-      const svg = document.getElementById("chartSvg");
-      const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-      const maxVal = Math.max(10000, ...salesArr, ...expArr);
-      let html = "";
-      for (let g = 0; g <= 4; g++) {
-        const y = 180 - g * 40;
-        const val = Math.round((g / 4) * maxVal);
-        html += `<line x1="64" y1="${y}" x2="545" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3"/>`;
-        html += `<text x="56" y="${y+4}" text-anchor="end" font-size="10" fill="#64748b">${val.toLocaleString()}</text>`;
-      }
-      days.forEach((d, i) => {
-        const x = 82 + i * 66;
-        const sH = (salesArr[i] / maxVal) * 160;
-        const eH = (expArr[i] / maxVal) * 160;
-        html += `<rect x="${x}" y="${180 - sH}" width="18" height="${sH}" rx="4" fill="#1d4ed8"/>`;
-        html += `<rect x="${x+21}" y="${180 - eH}" width="18" height="${eH}" rx="4" fill="#f43f5e"/>`;
-        html += `<text x="${x+19}" y="202" text-anchor="middle" font-size="11" fill="#475569">${d}</text>`;
-      });
-      svg.innerHTML = html;
-    }
+      fillAccountSelects();
+      const banks = load(K.banks, []);
+      const tx = load(K.tx, []);
+      const staff = load(K.staff, []);
+      const att = load(K.att, []);
+      const wages = load(K.wages, []);
 
-    function renderAll() {
-      applyCfg();
-      const list = getTx();
-      let sales = 0, purchase = 0, expenses = 0;
-      let cash = 0, bank = 0, inv = 0, recv = 0, pay = 0, staffAdv = 0;
-      const daySales = [0,0,0,0,0,0,0];
-      const dayExp = [0,0,0,0,0,0,0];
-
-      list.forEach((x, idx) => {
+      let sales=0, purchase=0, expenses=0, cash=0, inv=0, tdsTotal=0, ssfTotal=0, advTotal=0;
+      tx.forEach(x => {
         const amt = Number(x.amount || 0);
-        const d = idx % 7;
-        const acc = x.account || "Cash";
-        if (x.type === "Sales Invoice") {
-          sales += amt;
-          daySales[d] += amt;
-          if (acc === "Cash") cash += amt;
-          else if (acc === "Bank") bank += amt;
-          else recv += amt;
-        } else if (x.type === "Receive Payment") {
-          daySales[d] += amt;
-          if (acc === "Bank") bank += amt; else cash += amt;
-          recv = Math.max(0, recv - amt);
-        } else if (x.type === "Purchase") {
-          purchase += amt;
-          inv += amt;
-          dayExp[d] += amt;
-          if (acc === "Cash") cash -= amt;
-          else if (acc === "Bank") bank -= amt;
-          else pay += amt;
-        } else if (x.type === "Expenses" || x.type === "Make Payment") {
-          expenses += amt;
-          dayExp[d] += amt;
-          if (acc === "Bank") bank -= amt; else cash -= amt;
-          if (x.type === "Make Payment") pay = Math.max(0, pay - amt);
-        } else if (x.type === "Staff Advance") {
-          staffAdv += amt;
-          dayExp[d] += amt;
-          if (acc === "Bank") bank -= amt; else cash -= amt;
-        }
+        if (x.type === "Sales Invoice") { sales += amt; if (x.account === "Cash") cash += amt; }
+        else if (x.type === "Receive Payment") { if (x.account === "Cash") cash += amt; }
+        else if (x.type === "Purchase") { purchase += amt; inv += amt; if (x.account === "Cash") cash -= amt; }
+        else { expenses += amt; if (x.account === "Cash") cash -= amt; }
+        if (x.tds) tdsTotal += Number(x.tds);
+        if (x.ssf) ssfTotal += Number(x.ssf);
       });
+      staff.forEach(s => advTotal += Number(s.advance || 0));
 
+      const banksTotal = banks.reduce((a,b) => a + Number(b.balance || 0), 0);
       const profit = sales - purchase - expenses;
       const vatOut = Math.round(sales * 0.13);
       const vatIn = Math.round(purchase * 0.13);
@@ -411,147 +288,194 @@
       document.getElementById("kpiPurchase").textContent = fmt(purchase);
       document.getElementById("kpiExpenses").textContent = fmt(expenses);
       document.getElementById("kpiProfit").textContent = fmt(profit);
-
       document.getElementById("balCash").textContent = fmt(cash);
-      document.getElementById("balBank").textContent = fmt(bank);
+      document.getElementById("balBanks").textContent = fmt(banksTotal);
       document.getElementById("balInv").textContent = fmt(inv);
-      document.getElementById("balRecv").textContent = fmt(recv);
-      document.getElementById("balPay").textContent = fmt(pay);
-
-      document.getElementById("snapSales").textContent = fmt(sales);
-      document.getElementById("snapPurchase").textContent = fmt(purchase);
-      document.getElementById("snapExpenses").textContent = fmt(expenses);
-      document.getElementById("snapProfit").textContent = fmt(profit);
-
-      document.getElementById("vatOut").textContent = fmt(vatOut);
-      document.getElementById("vatIn").textContent = fmt(vatIn);
-      document.getElementById("vatPay").textContent = fmt(vatPay);
-      document.getElementById("tdsRecv").textContent = fmt(0);
-      document.getElementById("tdsPay").textContent = fmt(0);
-      document.getElementById("tdsNet").textContent = fmt(0);
-
-      document.getElementById("alertStaffAdv").textContent = fmt(staffAdv);
-      document.getElementById("alertVendorAdv").textContent = fmt(0);
-      document.getElementById("alertCustAdv").textContent = fmt(0);
-      document.getElementById("alertRecv").textContent = fmt(recv);
-      document.getElementById("alertPay").textContent = fmt(pay);
+      document.getElementById("balVatOut").textContent = fmt(vatOut);
+      document.getElementById("balVatPay").textContent = fmt(vatPay);
+      document.getElementById("sumTds").textContent = fmt(tdsTotal);
+      document.getElementById("sumSsf").textContent = fmt(ssfTotal);
+      document.getElementById("sumAdv").textContent = fmt(advTotal);
 
       document.getElementById("repPL").textContent = fmt(profit);
-      document.getElementById("repCashBank").textContent = fmt(cash + bank);
-      document.getElementById("repVat").textContent = fmt(vatPay);
-      document.getElementById("taxDetail").innerHTML = `<div class="row-between"><span>Output VAT (13%)</span><strong>${fmt(vatOut)}</strong></div><div class="row-between"><span>Input VAT (13%)</span><strong>${fmt(vatIn)}</strong></div><div class="row-between"><span>Net VAT Payable</span><strong>${fmt(vatPay)}</strong></div>`;
+      document.getElementById("repLiquidity").textContent = fmt(cash + banksTotal);
+      document.getElementById("repVatIn").textContent = fmt(vatIn);
+      document.getElementById("repVatOut").textContent = fmt(vatOut);
 
-      const q = (document.getElementById("txSearch").value || "").toLowerCase();
-      const filtered = list.filter(x => [x.date,x.type,x.party,x.account,x.purpose,x.amount].join(" ").toLowerCase().includes(q));
-      document.getElementById("txBody").innerHTML = filtered.length ? filtered.map((x, idx) => `
-        <tr>
-          <td>${x.date}</td><td><span class="chip">${x.type}</span></td><td>${x.party || "-"}</td>
-          <td>${x.account || "Cash"}</td><td>${x.purpose || "-"}</td><td><strong>${fmt(x.amount)}</strong></td>
-          <td><button class="btn danger sm" onclick="deleteTx(${idx})">Delete</button></td>
-        </tr>
-      `).join("") : `<tr><td colspan="7" class="muted">कुनै कारोबार छैन। + Smart Entry बाट थप्नुहोस्।</td></tr>`;
+      const bankHtml = banks.length
+        ? banks.map((b,i) => `<div class="row-between"><div><strong>${b.name}</strong> <span class="muted">${b.accNo||""}</span></div><div><strong>${fmt(b.balance)}</strong> <button class="btn danger sm" onclick="delBank(${i})">X</button></div></div>`).join("")
+        : `<div class="muted">कुनै बैंक थपिएको छैन।</div>`;
+      document.getElementById("dashBanks").innerHTML = bankHtml;
+      document.getElementById("bankList").innerHTML = bankHtml;
 
-      const byParty = {};
-      list.forEach(x => { byParty[x.party || "General"] = (byParty[x.party || "General"] || 0) + Number(x.amount); });
-      const partyEntries = Object.entries(byParty);
-      document.getElementById("partyLedgerList").innerHTML = partyEntries.length
-        ? partyEntries.map(([k,v]) => `<div class="row-between"><span>${k}</span><strong>${fmt(v)}</strong></div>`).join("")
-        : `<div class="muted">कुनै खाता विवरण छैन।</div>`;
+      document.getElementById("txBody").innerHTML = tx.length
+        ? tx.map((x,i) => `<tr><td>${x.date}</td><td><span class="chip">${x.type}</span></td><td>${x.party||"-"}</td><td>${x.account}</td><td>${x.purpose||"-"}</td><td><strong>${fmt(x.amount)}</strong></td><td><button class="btn danger sm" onclick="delTx(${i})">Del</button></td></tr>`).join("")
+        : `<tr><td colspan="7" class="muted">कुनै कारोबार छैन।</td></tr>`;
 
-      drawChart(daySales, dayExp);
+      const accOpts = accounts().map(a => `<option>${a}</option>`).join("");
+      document.getElementById("payrollBody").innerHTML = staff.length
+        ? staff.map((s,i) => {
+            const tds = Math.round(s.salary * (s.tdsPct||0) / 100);
+            const ssf = Math.round(s.salary * (s.ssfPct||0) / 100);
+            const adv = Number(s.advance || 0);
+            const net = Math.max(0, s.salary - tds - ssf - adv);
+            return `<tr>
+              <td><strong>${s.name}</strong><div class="muted">${s.role||""}</div></td>
+              <td>${fmt(s.salary)}</td><td>${fmt(adv)}</td><td>${fmt(tds)}</td><td>${fmt(ssf)}</td>
+              <td><strong>${fmt(net)}</strong></td>
+              <td><select id="payAcc_${i}">${accOpts}</select></td>
+              <td style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button class="btn soft sm" onclick="addAdvance(${i})">+Adv</button>
+                <button class="btn ok sm" onclick="paySalary(${i})">Pay</button>
+              </td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="8" class="muted">Staff थपिएको छैन।</td></tr>`;
+
+      document.getElementById("attPerson").innerHTML = staff.length
+        ? staff.map(s => `<option value="${s.name}">${s.name}</option>`).join("")
+        : `<option value="Staff">Staff</option>`;
+      document.getElementById("attBody").innerHTML = att.length
+        ? att.map(a => `<tr><td>${a.date}</td><td>${a.name}</td><td><span class="chip">${a.status}</span></td></tr>`).join("")
+        : `<tr><td colspan="3" class="muted">हाजिर रेकर्ड छैन।</td></tr>`;
+
+      document.getElementById("wageBody").innerHTML = wages.length
+        ? wages.map(w => `<tr><td>${w.date}</td><td>${w.name}</td><td>${w.days} × ${fmt(w.rate)}</td><td><strong>${fmt(w.total)}</strong></td><td>${w.account}</td></tr>`).join("")
+        : `<tr><td colspan="5" class="muted">Wages रेकर्ड छैन।</td></tr>`;
     }
 
-    window.deleteTx = (i) => { const list = getTx(); list.splice(i, 1); setTx(list); renderAll(); };
-    function switchView(view) {
-      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
-      (document.getElementById("view-" + view) || document.getElementById("view-dashboard")).classList.remove("hidden");
-      document.getElementById("pageTitle").textContent = view.charAt(0).toUpperCase() + view.slice(1);
-      document.querySelectorAll("aside .nav-item[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      document.querySelectorAll(".mobile-nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
-      document.getElementById("sidebar").classList.remove("mobile-open");
-    }
+    window.delBank = (i) => { const b = load(K.banks,[]); b.splice(i,1); save(K.banks,b); renderAll(); };
+    window.delTx = (i) => { const t = load(K.tx,[]); t.splice(i,1); save(K.tx,t); renderAll(); };
+    window.addAdvance = (i) => {
+      const amt = Number(prompt("Advance रकम (Rs.):") || 0);
+      if (!amt) return;
+      const acc = prompt("Account (Cash वा Bank नाम):", "Cash") || "Cash";
+      const s = load(K.staff,[]);
+      s[i].advance = Number(s[i].advance || 0) + amt;
+      save(K.staff,s);
+      adjustAccount(acc, -amt);
+      pushTx("Staff Advance", acc, s[i].name, "Salary Advance", amt);
+      renderAll();
+    };
+    window.paySalary = (i) => {
+      const s = load(K.staff,[]);
+      const st = s[i];
+      const tds = Math.round(st.salary * (st.tdsPct||0) / 100);
+      const ssf = Math.round(st.salary * (st.ssfPct||0) / 100);
+      const adv = Number(st.advance || 0);
+      const net = Math.max(0, st.salary - tds - ssf - adv);
+      const acc = (document.getElementById("payAcc_"+i)||{}).value || "Cash";
+      adjustAccount(acc, -net);
+      const tx = load(K.tx,[]);
+      tx.unshift({ date:new Date().toISOString().slice(0,10), type:"Expenses", account:acc, party:st.name, purpose:`Salary (Net ${net})`, amount:net, tds, ssf });
+      save(K.tx,tx);
+      st.advance = 0;
+      save(K.staff,s);
+      alert(`${st.name} को Salary ${fmt(net)} (${acc}) बाट भुक्तानी भयो।`);
+      renderAll();
+    };
 
-    document.querySelectorAll("[data-view]").forEach(btn => btn.onclick = () => switchView(btn.dataset.view));
-    document.getElementById("menuToggle").onclick = () => document.getElementById("sidebar").classList.toggle("mobile-open");
-    document.getElementById("collapseBtn").onclick = () => {
-      document.getElementById("sidebar").classList.toggle("collapsed");
-      document.body.classList.toggle("sidebar-collapsed");
+    document.getElementById("addBankBtn").onclick = () => {
+      const name = document.getElementById("bankName").value.trim();
+      if (!name) return alert("बैंकको नाम लेख्नुहोस्।");
+      const banks = load(K.banks,[]);
+      banks.push({ name, accNo: document.getElementById("bankAccNo").value.trim(), balance: Number(document.getElementById("bankOpening").value || 0) });
+      save(K.banks,banks);
+      document.getElementById("bankName").value=""; document.getElementById("bankAccNo").value=""; document.getElementById("bankOpening").value="";
+      renderAll();
+    };
+
+    document.getElementById("addStaffBtn").onclick = () => {
+      const name = document.getElementById("stName").value.trim();
+      const salary = Number(document.getElementById("stSalary").value || 0);
+      if (!name || !salary) return alert("नाम र तलब हाल्नुहोस्।");
+      const staff = load(K.staff,[]);
+      staff.push({ name, role:document.getElementById("stRole").value.trim(), salary, tdsPct:Number(document.getElementById("stTds").value||0), ssfPct:Number(document.getElementById("stSsf").value||0), advance:0 });
+      save(K.staff,staff);
+      document.getElementById("stName").value=""; document.getElementById("stSalary").value="";
+      renderAll();
+    };
+
+    document.getElementById("saveAttBtn").onclick = () => {
+      const date = document.getElementById("attDate").value || new Date().toISOString().slice(0,10);
+      const name = document.getElementById("attPerson").value;
+      const status = document.getElementById("attStatus").value;
+      const att = load(K.att,[]);
+      att.unshift({ date, name, status });
+      save(K.att,att);
+      renderAll();
+    };
+
+    document.getElementById("addWageBtn").onclick = () => {
+      const name = document.getElementById("wgName").value.trim();
+      const days = Number(document.getElementById("wgDays").value || 0);
+      const rate = Number(document.getElementById("wgRate").value || 0);
+      const acc = document.getElementById("wgAcc").value || "Cash";
+      const total = days * rate;
+      if (!name || !total) return alert("कामदारको नाम, दिन र दर हाल्नुहोस्।");
+      const wages = load(K.wages,[]);
+      wages.unshift({ date:new Date().toISOString().slice(0,10), name, days, rate, total, account:acc });
+      save(K.wages,wages);
+      adjustAccount(acc, -total);
+      pushTx("Expenses", acc, name, `Wages (${days}d × ${rate})`, total);
+      document.getElementById("wgName").value=""; document.getElementById("wgRate").value="";
+      renderAll();
     };
 
     const modal = document.getElementById("smartModal");
-    const openModal = (presetType) => { if (presetType) document.getElementById("txType").value = presetType; modal.classList.add("open"); };
-    const closeModal = () => modal.classList.remove("open");
-    document.getElementById("openSmartEntryTop").onclick = () => openModal();
-    document.getElementById("openSmartEntrySide").onclick = () => openModal();
-    document.getElementById("mobEntryBtn").onclick = () => openModal();
-    document.getElementById("closeModalBtn").onclick = closeModal;
-    document.getElementById("cancelModalBtn").onclick = closeModal;
-    document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => openModal(b.dataset.preset));
-    document.getElementById("modeAiBtn").onclick = () => document.getElementById("aiBox").classList.remove("hidden");
-    document.getElementById("modeNormBtn").onclick = () => document.getElementById("aiBox").classList.add("hidden");
-
-    document.getElementById("parseBtn").onclick = () => {
-      const txt = document.getElementById("aiInput").value.trim();
-      const num = txt.replace(/,/g, "").match(/\d+(\.\d+)?/);
-      if (num) document.getElementById("txAmount").value = num[0];
-      const name = txt.match(/[A-Z][a-z]+/);
-      if (name) document.getElementById("txParty").value = name[0];
-      if (/advance/i.test(txt)) document.getElementById("txType").value = "Staff Advance";
-      else if (/sale|बिक्री/i.test(txt)) document.getElementById("txType").value = "Sales Invoice";
-      else if (/purchase|सामान|खरिद/i.test(txt)) document.getElementById("txType").value = "Purchase";
-      document.getElementById("txPurpose").value = txt || "Smart Entry";
-    };
+    const openM = () => modal.classList.add("open");
+    const closeM = () => modal.classList.remove("open");
+    document.getElementById("openSmartTop").onclick = openM;
+    document.getElementById("openSmartSide").onclick = openM;
+    document.getElementById("mobEntryBtn").onclick = openM;
+    document.getElementById("closeModalBtn").onclick = closeM;
+    document.getElementById("cancelModalBtn").onclick = closeM;
 
     document.getElementById("saveTxBtn").onclick = () => {
-      const amount = Number(document.getElementById("txAmount").value);
+      const type = document.getElementById("txType").value;
+      const account = document.getElementById("txAccount").value;
+      const party = document.getElementById("txParty").value.trim() || "General";
+      const amount = Number(document.getElementById("txAmount").value || 0);
+      const purpose = document.getElementById("txPurpose").value.trim() || type;
       if (!amount) return alert("रकम हाल्नुहोस्।");
-      const list = getTx();
-      list.unshift({
-        date: "2083/09/18",
-        type: document.getElementById("txType").value,
-        account: document.getElementById("txAccount").value,
-        party: document.getElementById("txParty").value.trim() || "General",
-        purpose: document.getElementById("txPurpose").value.trim() || "Entry",
-        amount
-      });
-      setTx(list);
-      document.getElementById("txAmount").value = "";
-      document.getElementById("txPurpose").value = "";
-      closeModal();
-      renderAll();
-    };
-
-    document.getElementById("txSearch").oninput = renderAll;
-    document.getElementById("exportCsvBtn").onclick = () => {
-      const rows = [["Date","Type","Party","Account","Purpose","Amount"], ...getTx().map(x => [x.date,x.type,x.party,x.account,x.purpose,x.amount])];
-      const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "smart-ledger-pro.csv";
-      a.click();
+      const delta = (type === "Sales Invoice" || type === "Receive Payment") ? amount : -amount;
+      adjustAccount(account, delta);
+      pushTx(type, account, party, purpose, amount);
+      document.getElementById("txAmount").value=""; document.getElementById("txPurpose").value="";
+      closeM(); renderAll();
     };
 
     document.getElementById("saveCfgBtn").onclick = () => {
-      const biz = document.getElementById("cfgBiz").value.trim() || "My Business";
-      const owner = document.getElementById("cfgOwner").value.trim() || "Owner";
-      setCfg({ biz, owner });
-      applyCfg();
-      document.getElementById("cfgMsg").textContent = "Saved locally.";
+      save(K.cfg, { biz: document.getElementById("cfgBiz").value.trim() || "My Business", owner: document.getElementById("cfgOwner").value.trim() || "Owner" });
+      document.getElementById("cfgMsg").textContent = "Settings saved.";
+      renderAll();
     };
 
     document.getElementById("resetAllBtn").onclick = () => {
-      if (!confirm("सबै कारोबार हटाएर Rs. 0 बनाउने?")) return;
-      localStorage.removeItem(TX_KEY);
+      if (!confirm("सबै कारोबार, बैंक ब्यालेन्स, payroll, hajir र wages लाई 0 बनाउने?")) return;
+      [K.banks,K.tx,K.staff,K.att,K.wages].forEach(k => localStorage.removeItem(k));
       renderAll();
-      document.getElementById("cfgMsg").textContent = "All transactions reset to Rs. 0.";
     };
 
-    document.querySelectorAll("#periodBtns button").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("#periodBtns button").forEach(b => b.classList.remove("primary"));
-        btn.classList.add("primary");
-      };
-    });
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const rows = [["Date","Type","Party","Account","Purpose","Amount"], ...load(K.tx,[]).map(x=>[x.date,x.type,x.party,x.account,x.purpose,x.amount])];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"}));
+      a.download = "smart-ledger-pro.csv"; a.click();
+    };
+
+    function switchView(v) {
+      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+      (document.getElementById("view-"+v) || document.getElementById("view-dashboard")).classList.remove("hidden");
+      document.getElementById("pageTitle").textContent = v.charAt(0).toUpperCase()+v.slice(1);
+      document.querySelectorAll("aside .nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+      document.querySelectorAll(".mobile-nav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+      document.getElementById("sidebar").classList.remove("mobile-open");
+    }
+    document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+    document.getElementById("menuToggle").onclick=()=>document.getElementById("sidebar").classList.toggle("mobile-open");
+    document.getElementById("collapseBtn").onclick=()=>{document.getElementById("sidebar").classList.toggle("collapsed");document.body.classList.toggle("sidebar-collapsed");};
+    document.getElementById("attDate").value = new Date().toISOString().slice(0,10);
 
     renderAll();
   </script>
