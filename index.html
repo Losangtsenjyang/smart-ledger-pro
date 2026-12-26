@@ -196,8 +196,8 @@
           <div class="card">
             <h3>Pending &amp; Alerts</h3>
             <div class="row-between"><span>Staff Advance</span><strong class="num-warn" id="alertStaffAdv">Rs. 0</strong></div>
-            <div class="row-between"><span>Vendor Advance</span><strong id="alertVendorAdv">Rs. 0</strong></div>
-            <div class="row-between"><span>Customer Advance</span><strong id="alertCustAdv">Rs. 0</strong></div>
+            <div class="row-between"><span>Vendor Advance</span><strong class="num-warn" id="alertVendorAdv">Rs. 0</strong></div>
+            <div class="row-between"><span>Customer Advance</span><strong class="num-warn" id="alertCustAdv">Rs. 0</strong></div>
             <div class="row-between"><span>Overdue Receivables</span><strong class="num-warn" id="alertRecv">Rs. 0</strong></div>
             <div class="row-between"><span>Overdue Payables</span><strong class="num-warn" id="alertPay">Rs. 0</strong></div>
           </div>
@@ -292,13 +292,14 @@
 
   <div class="modal-backdrop" id="smartModal">
     <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Smart Entry</h3><button class="btn sm" id="closeModalBtn">✕</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;"><h3 id="modalTitle" style="margin:0;">Smart Entry</h3><button class="btn sm" id="closeModalBtn">✕</button></div>
       <div class="form-grid">
-        <select id="txType"><option>Sales Invoice</option><option>Purchase</option><option>Expenses</option><option>Receive Payment</option><option>Make Payment</option><option>Staff Advance</option></select>
-        <select id="txAccount"></select>
-        <input id="txParty" placeholder="Party / Staff" />
-        <input id="txAmount" type="number" placeholder="Amount (Rs.)" />
-        <input id="txPurpose" placeholder="Purpose" style="grid-column:span 2;" />
+        <div><label class="muted">Date</label><input id="txDate" type="date" /></div>
+        <div><label class="muted">Type</label><select id="txType"><option>Sales Invoice</option><option>Purchase</option><option>Expenses</option><option>Receive Payment</option><option>Make Payment</option><option>Staff Advance</option></select></div>
+        <div><label class="muted">Account</label><select id="txAccount"></select></div>
+        <div><label class="muted">Party / Staff</label><input id="txParty" placeholder="Party / Staff" /></div>
+        <div><label class="muted">Amount (Rs.)</label><input id="txAmount" type="number" placeholder="Amount (Rs.)" /></div>
+        <div><label class="muted">Purpose</label><input id="txPurpose" placeholder="Purpose" /></div>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn" id="cancelModalBtn">Cancel</button><button class="btn primary" id="saveTxBtn">✓ Save Entry</button></div>
     </div>
@@ -318,22 +319,29 @@
     const fmt = (n) => "Rs. " + Number(n || 0).toLocaleString("en-IN");
     const load = (k, def) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
     const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const todayIso = () => new Date().toISOString().slice(0,10);
+    let editingTxIndex = null;
 
     function accounts() { return ["Cash", ...load(K.banks, []).map(b => b.name)]; }
-    function fillAccountSelects() {
-      const opts = accounts().map(a => `<option value="${a}">${a}</option>`).join("");
+    function fillAccountSelects(selectedVal) {
+      const accs = accounts();
+      const opts = accs.map(a => `<option value="${a}">${a}</option>`).join("");
       document.getElementById("txAccount").innerHTML = opts;
       document.getElementById("wgAcc").innerHTML = opts;
+      if (selectedVal && accs.includes(selectedVal)) document.getElementById("txAccount").value = selectedVal;
+    }
+    function txDelta(type, amount) {
+      return (type === "Sales Invoice" || type === "Receive Payment") ? Number(amount || 0) : -Number(amount || 0);
     }
     function adjustBank(acc, delta) {
-      if (acc === "Cash") return;
+      if (!acc || acc === "Cash") return;
       const banks = load(K.banks, []);
       const b = banks.find(x => x.name === acc);
-      if (b) { b.balance = Number(b.balance || 0) + delta; save(K.banks, banks); }
+      if (b) { b.balance = Number(b.balance || 0) + Number(delta || 0); save(K.banks, banks); }
     }
-    function pushTx(type, account, party, purpose, amount, tds=0, ssf=0) {
+    function pushTx(type, account, party, purpose, amount, tds=0, ssf=0, date=todayIso()) {
       const tx = load(K.tx, []);
-      tx.unshift({ date:new Date().toISOString().slice(0,10), type, account, party, purpose, amount:Number(amount), tds, ssf });
+      tx.unshift({ date, type, account, party, purpose, amount:Number(amount), tds, ssf });
       save(K.tx, tx);
     }
 
@@ -366,7 +374,7 @@
       document.getElementById("ownerChip").textContent = `${cfg.owner} · Owner`;
       document.getElementById("welcomeTitle").textContent = `Welcome, ${cfg.owner} जी 👋`;
 
-      fillAccountSelects();
+      fillAccountSelects(document.getElementById("txAccount").value);
       const banks = load(K.banks, []);
       const tx = load(K.tx, []);
       const staff = load(K.staff, []);
@@ -431,9 +439,11 @@
       document.getElementById("bankSummaryList").innerHTML = bankHtml;
 
       const q = (document.getElementById("txSearch").value || "").toLowerCase();
-      const filteredTx = tx.filter(x => [x.date,x.type,x.party,x.account,x.purpose,x.amount].join(" ").toLowerCase().includes(q));
-      document.getElementById("txBody").innerHTML = filteredTx.length
-        ? filteredTx.map((x,i) => `<tr><td>${x.date}</td><td><span class="chip">${x.type}</span></td><td>${x.party||"-"}</td><td>${x.account}</td><td>${x.purpose||"-"}</td><td><strong>${fmt(x.amount)}</strong></td><td><button class="btn danger sm" onclick="delTx(${i})">Del</button></td></tr>`).join("")
+      const rowsWithIdx = tx.map((x, i) => ({ x, i })).filter(({ x }) =>
+        [x.date,x.type,x.party,x.account,x.purpose,x.amount].join(" ").toLowerCase().includes(q)
+      );
+      document.getElementById("txBody").innerHTML = rowsWithIdx.length
+        ? rowsWithIdx.map(({ x, i }) => `<tr><td>${x.date}</td><td><span class="chip">${x.type}</span></td><td>${x.party||"-"}</td><td>${x.account}</td><td>${x.purpose||"-"}</td><td><strong>${fmt(x.amount)}</strong></td><td style="display:flex;gap:4px;"><button class="btn soft sm" onclick="editTx(${i})">Edit</button><button class="btn danger sm" onclick="delTx(${i})">Del</button></td></tr>`).join("")
         : `<tr><td colspan="7" class="muted">कुनै कारोबार छैन।</td></tr>`;
 
       const byParty = {};
@@ -465,7 +475,28 @@
     }
 
     window.delBank = (i) => { const b=load(K.banks,[]); b.splice(i,1); save(K.banks,b); renderAll(); };
-    window.delTx = (i) => { const t=load(K.tx,[]); t.splice(i,1); save(K.tx,t); renderAll(); };
+    window.delTx = (i) => {
+      const t=load(K.tx,[]);
+      const old=t[i];
+      if (!old) return;
+      adjustBank(old.account, -txDelta(old.type, old.amount));
+      t.splice(i,1); save(K.tx,t); renderAll();
+    };
+    window.editTx = (i) => {
+      const t=load(K.tx,[]);
+      const item=t[i];
+      if (!item) return;
+      editingTxIndex = i;
+      fillAccountSelects(item.account);
+      document.getElementById("modalTitle").textContent = "Edit Entry";
+      document.getElementById("txDate").value = item.date || todayIso();
+      document.getElementById("txType").value = item.type || "Sales Invoice";
+      document.getElementById("txAccount").value = item.account || "Cash";
+      document.getElementById("txParty").value = item.party || "";
+      document.getElementById("txAmount").value = item.amount || "";
+      document.getElementById("txPurpose").value = item.purpose || "";
+      modal.classList.add("open");
+    };
     window.addAdv = (i) => {
       const amt = Number(prompt("Advance रकम (Rs.):")||0); if (!amt) return;
       const acc = prompt("Account (Cash वा Bank नाम):", "Cash") || "Cash";
@@ -494,20 +525,30 @@
       save(K.staff,staff); document.getElementById("stName").value=""; document.getElementById("stSalary").value=""; renderAll();
     };
     document.getElementById("saveAttBtn").onclick = () => {
-      const att = load(K.att,[]); att.unshift({ date:document.getElementById("attDate").value||new Date().toISOString().slice(0,10), name:document.getElementById("attPerson").value, status:document.getElementById("attStatus").value });
+      const att = load(K.att,[]); att.unshift({ date:document.getElementById("attDate").value||todayIso(), name:document.getElementById("attPerson").value, status:document.getElementById("attStatus").value });
       save(K.att,att); renderAll();
     };
     document.getElementById("addWageBtn").onclick = () => {
       const name = document.getElementById("wgName").value.trim(); const days = Number(document.getElementById("wgDays").value||0); const rate = Number(document.getElementById("wgRate").value||0);
       const acc = document.getElementById("wgAcc").value||"Cash"; const total = days*rate;
       if (!name||!total) return alert("नाम, दिन र दर हाल्नुहोस्।");
-      const wages = load(K.wages,[]); wages.unshift({ date:new Date().toISOString().slice(0,10), name, days, rate, total, account:acc }); save(K.wages,wages);
+      const wages = load(K.wages,[]); wages.unshift({ date:todayIso(), name, days, rate, total, account:acc }); save(K.wages,wages);
       adjustBank(acc,-total); pushTx("Expenses",acc,name,`Wages (${days}d×${rate})`,total); document.getElementById("wgName").value=""; document.getElementById("wgRate").value=""; renderAll();
     };
 
     const modal = document.getElementById("smartModal");
-    const openM = (preset) => { if (preset) document.getElementById("txType").value = preset; modal.classList.add("open"); };
-    const closeM = () => modal.classList.remove("open");
+    const openM = (preset) => {
+      editingTxIndex = null;
+      fillAccountSelects();
+      document.getElementById("modalTitle").textContent = "Smart Entry";
+      document.getElementById("txDate").value = todayIso();
+      if (preset) document.getElementById("txType").value = preset;
+      document.getElementById("txParty").value = "";
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txPurpose").value = "";
+      modal.classList.add("open");
+    };
+    const closeM = () => { editingTxIndex = null; modal.classList.remove("open"); };
     document.getElementById("openSmartTop").onclick = () => openM();
     document.getElementById("openSmartSide").onclick = () => openM();
     document.getElementById("mobEntryBtn").onclick = () => openM();
@@ -516,13 +557,27 @@
     document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => openM(b.dataset.preset));
 
     document.getElementById("saveTxBtn").onclick = () => {
-      const type = document.getElementById("txType").value; const account = document.getElementById("txAccount").value;
-      const party = document.getElementById("txParty").value.trim() || "General"; const amount = Number(document.getElementById("txAmount").value||0);
+      const date = document.getElementById("txDate").value || todayIso();
+      const type = document.getElementById("txType").value;
+      const account = document.getElementById("txAccount").value;
+      const party = document.getElementById("txParty").value.trim() || "General";
+      const amount = Number(document.getElementById("txAmount").value||0);
       const purpose = document.getElementById("txPurpose").value.trim() || type;
       if (!amount) return alert("रकम हाल्नुहोस्।");
-      adjustBank(account, (type==="Sales Invoice"||type==="Receive Payment") ? amount : -amount);
-      pushTx(type,account,party,purpose,amount);
-      document.getElementById("txAmount").value=""; document.getElementById("txPurpose").value=""; closeM(); renderAll();
+
+      const tx = load(K.tx,[]);
+      if (editingTxIndex !== null && tx[editingTxIndex]) {
+        const old = tx[editingTxIndex];
+        adjustBank(old.account, -txDelta(old.type, old.amount));
+        adjustBank(account, txDelta(type, amount));
+        tx[editingTxIndex] = { ...old, date, type, account, party, purpose, amount };
+        save(K.tx, tx);
+      } else {
+        adjustBank(account, txDelta(type, amount));
+        tx.unshift({ date, type, account, party, purpose, amount, tds:0, ssf:0 });
+        save(K.tx, tx);
+      }
+      closeM(); renderAll();
     };
 
     document.getElementById("saveCfgBtn").onclick = () => {
@@ -549,7 +604,8 @@
     document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
     document.getElementById("menuToggle").onclick=()=>document.getElementById("sidebar").classList.toggle("mobile-open");
     document.getElementById("collapseBtn").onclick=()=>{document.getElementById("sidebar").classList.toggle("collapsed");document.body.classList.toggle("sidebar-collapsed");};
-    document.getElementById("attDate").value = new Date().toISOString().slice(0,10);
+    document.getElementById("attDate").value = todayIso();
+    document.getElementById("txDate").value = todayIso();
     renderAll();
   </script>
 </body>
