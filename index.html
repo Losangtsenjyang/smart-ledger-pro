@@ -5,9 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Smart Ledger Pro</title>
   <link rel="manifest" href="./manifest.json" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f5f7fb; color: #111827; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; max-width: 520px; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; }
+    input { flex: 1; }
+    button { background: #111827; color: #fff; border: none; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 16px 0 0; }
+    li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+  </style>
 </head>
 <body>
-  <h1>Smart Ledger Pro</h1>
-  <script type="module" src="./ledger-sync.js"></script>
+  <div class="card">
+    <h1>Smart Ledger Pro</h1>
+    <p id="status">Ready (Local mode)</p>
+    <div class="row">
+      <input id="note" placeholder="Title / Amount (e.g. Tea -100)" />
+      <button id="add">Add</button>
+    </div>
+    <ul id="list"></ul>
+  </div>
+  <script type="module">
+    const listEl = document.getElementById("list");
+    const inputEl = document.getElementById("note");
+    const key = "slp_items_v1";
+    const load = () => JSON.parse(localStorage.getItem(key) || "[]");
+    const save = (items) => localStorage.setItem(key, JSON.stringify(items));
+    const render = () => {
+      const items = load();
+      listEl.innerHTML = items.map((t, i) => `<li><span>${t}</span><button data-i="${i}">x</button></li>`).join("");
+    };
+    document.getElementById("add").onclick = () => {
+      const v = inputEl.value.trim();
+      if (!v) return;
+      const items = load();
+      items.unshift(v);
+      save(items);
+      inputEl.value = "";
+      render();
+    };
+    listEl.onclick = (e) => {
+      if (e.target.dataset.i !== undefined) {
+        const items = load();
+        items.splice(Number(e.target.dataset.i), 1);
+        save(items);
+        render();
+      }
+    };
+    render();
+  </script>
 </body>
 </html>
